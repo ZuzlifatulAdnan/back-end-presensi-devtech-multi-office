@@ -124,6 +124,7 @@ class OvertimeController extends Controller
 
             $validator = Validator::make($request->all(), [
                 'id' => 'required|exists:overtimes,id',
+                'reason' => 'nullable|string|max:255',
             ]);
 
             if ($validator->fails()) {

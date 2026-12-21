@@ -26,8 +26,8 @@ return [
     */
 
     'default_login' => [
-        'email' => env('DEFAULT_LOGIN_EMAIL', 'admin@admin.com'),
-        'password' => env('DEFAULT_LOGIN_PASSWORD', 'password'),
+        'email' => env('DEFAULT_LOGIN_EMAIL'),
+        'password' => env('DEFAULT_LOGIN_PASSWORD'),
     ],
 
     /*
@@ -137,11 +137,6 @@ return [
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
-    ],
-
-    'default_login' => [
-        'email' => env('DEFAULT_LOGIN_EMAIL', 'admin@admin.com'),
-        'password' => env('DEFAULT_LOGIN_PASSWORD', 'password'),
     ],
 
 ];

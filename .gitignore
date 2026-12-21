@@ -17,3 +17,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Data absensi pribadi pegawai: jangan di-commit
+/database/sql/presensi-susulan-*.sql

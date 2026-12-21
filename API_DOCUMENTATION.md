@@ -89,7 +89,7 @@ All responses follow this format:
         "created_at": "2024-01-01T00:00:00.000000Z",
         "updated_at": "2024-01-01T00:00:00.000000Z"
     },
-    "token": "1|abcd1234efgh5678ijkl9012mnop3456qrst7890"
+    "token": "<token>"
 }
 ```
 

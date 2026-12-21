@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -56,7 +57,7 @@ class UserController extends Controller
 
             $user->image_url = $request->file('image')->storeAs(
                 'images/users',
-                $user->id.'-'.now()->format('YmdHis').'.'.($request->file('image')->extension() ?: 'jpg'),
+                $user->id.'-'.Str::random(40).'.'.($request->file('image')->extension() ?: 'jpg'),
                 'public'
             );
 

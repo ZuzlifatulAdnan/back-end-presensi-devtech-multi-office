@@ -70,9 +70,9 @@ class LeaveForm
                     ->schema([
                         FileUpload::make('attachment_url')
                             ->label('Lampiran')
-                            ->disk('public')
+                            ->disk('local')
                             ->directory('leave-attachments')
-                            ->visibility('public')
+                            ->visibility('private')
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
                             ->maxSize(5120)
                             ->downloadable()

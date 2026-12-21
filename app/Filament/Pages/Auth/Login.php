@@ -21,8 +21,8 @@ class Login extends BaseLogin
         // Auto fill credentials in development environment
         if (app()->environment(['local', 'development'])) {
             $this->form->fill([
-                'email' => config('app.default_login.email', 'admin@admin.com'),
-                'password' => config('app.default_login.password', 'password'),
+                'email' => config('app.default_login.email'),
+                'password' => config('app.default_login.password'),
             ]);
         }
     }
@@ -30,13 +30,13 @@ class Login extends BaseLogin
     protected function getEmailFormComponent(): Component
     {
         return parent::getEmailFormComponent()
-            ->default(app()->environment(['local', 'development']) ? config('app.default_login.email', 'admin@admin.com') : null);
+            ->default(app()->environment(['local', 'development']) ? config('app.default_login.email') : null);
     }
 
     protected function getPasswordFormComponent(): Component
     {
         return parent::getPasswordFormComponent()
-            ->default(app()->environment(['local', 'development']) ? config('app.default_login.password', 'password') : null);
+            ->default(app()->environment(['local', 'development']) ? config('app.default_login.password') : null);
     }
 
     public function getHeading(): string|Htmlable

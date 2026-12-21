@@ -12,6 +12,7 @@ use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class UserResource extends Resource
@@ -54,5 +55,34 @@ class UserResource extends Resource
             'create' => CreateUser::route('/create'),
             'edit' => EditUser::route('/{record}/edit'),
         ];
+    }
+
+    /**
+     * Only admins may create, change or delete accounts. Managers can still
+     * browse the list, but they must not be able to mint admins or reset passwords.
+     */
+    public static function canCreate(): bool
+    {
+        return static::isAdmin();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return static::isAdmin();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return static::isAdmin();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return static::isAdmin();
+    }
+
+    private static function isAdmin(): bool
+    {
+        return auth()->user()?->role === 'admin';
     }
 }

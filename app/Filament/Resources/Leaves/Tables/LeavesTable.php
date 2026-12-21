@@ -20,7 +20,6 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Storage;
 
 class LeavesTable
 {
@@ -56,7 +55,7 @@ class LeavesTable
                     ->label('Lampiran')
                     ->icon(fn ($record) => $record->attachment_url ? 'heroicon-o-paper-clip' : null)
                     ->color('primary')
-                    ->url(fn ($record) => $record->attachment_url ? Storage::url($record->attachment_url) : null)
+                    ->url(fn ($record) => $record->attachmentUrl())
                     ->openUrlInNewTab()
                     ->alignCenter()
                     ->tooltip(fn ($record) => $record->attachment_url ? 'Lihat Lampiran' : 'Tidak Ada Lampiran'),

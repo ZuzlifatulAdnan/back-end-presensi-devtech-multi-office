@@ -100,7 +100,7 @@ class AttendancesTable
                     ->searchable(),
                 ImageColumn::make('photo_in')
                     ->label('Bukti Masuk')
-                    ->disk('public')
+                    ->getStateUsing(fn ($record): ?string => $record->photoInUrl())
                     ->circular()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('notes_in')

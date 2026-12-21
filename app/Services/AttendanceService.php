@@ -8,11 +8,13 @@ use App\Models\Attendance;
 use App\Models\Leave;
 use App\Models\ShiftKerja;
 use App\Models\User;
+use App\Support\PrivateMedia;
 use App\Support\WorkdayCalculator;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class AttendanceService
 {
@@ -269,7 +271,7 @@ class AttendanceService
             ]);
         } catch (QueryException $exception) {
             if ($photoPath !== null) {
-                Storage::disk('public')->delete($photoPath);
+                Storage::disk(PrivateMedia::DISK)->delete($photoPath);
             }
 
             if ($this->isUniqueViolation($exception)) {
@@ -468,9 +470,9 @@ class AttendanceService
 
     private function storePhoto(UploadedFile $file, User $user, string $suffix): string
     {
-        $name = sprintf('%d-%s-%s.%s', $user->id, $suffix, now()->format('YmdHis'), $file->extension() ?: 'jpg');
+        $name = sprintf('%d-%s-%s.%s', $user->id, $suffix, Str::random(40), $file->extension() ?: 'jpg');
 
-        return $file->storeAs('attendances/'.now()->format('Y/m'), $name, 'public');
+        return $file->storeAs('attendances/'.now()->format('Y/m'), $name, PrivateMedia::DISK);
     }
 
     private function durationMinutes(Carbon $date, ?string $timeIn, string $timeOut): ?int

@@ -34,7 +34,6 @@ class UserResource extends JsonResource
             'work_mode' => $this->work_mode,
             'image_url' => $this->imageUrl(),
             'face_embedding' => $this->face_embedding,
-            'fcm_token' => $this->fcm_token,
             'jabatan' => $this->whenLoaded('jabatan', fn () => $this->jabatan ? [
                 'id' => $this->jabatan->id,
                 'name' => $this->jabatan->name,

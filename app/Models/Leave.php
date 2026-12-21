@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\PrivateMedia;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class Leave extends Model
 {
@@ -105,6 +105,6 @@ class Leave extends Model
             return null;
         }
 
-        return Storage::disk('public')->url($this->attachment_url);
+        return PrivateMedia::url('media.leave-attachment', ['leave' => $this->getKey()]);
     }
 }

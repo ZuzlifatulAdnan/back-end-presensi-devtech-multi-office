@@ -74,7 +74,7 @@ class AttendanceInfolist
                             ->columnSpanFull(),
                         ImageEntry::make('photo_in')
                             ->label('Foto Bukti')
-                            ->disk('public')
+                            ->getStateUsing(fn (Attendance $record): ?string => $record->photoInUrl())
                             ->height(220)
                             ->visible(fn (Attendance $record): bool => filled($record->photo_in))
                             ->columnSpanFull(),
@@ -95,7 +95,7 @@ class AttendanceInfolist
                         TextEntry::make('notes_out')->label('Catatan')->placeholder('-')->columnSpanFull(),
                         ImageEntry::make('photo_out')
                             ->label('Foto Bukti')
-                            ->disk('public')
+                            ->getStateUsing(fn (Attendance $record): ?string => $record->photoOutUrl())
                             ->height(220)
                             ->visible(fn (Attendance $record): bool => filled($record->photo_out))
                             ->columnSpanFull(),

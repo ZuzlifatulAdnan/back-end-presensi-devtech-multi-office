@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\PrivateMedia;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 
 class Attendance extends Model
 {
@@ -136,12 +136,12 @@ class Attendance extends Model
 
     public function photoInUrl(): ?string
     {
-        return $this->fileUrl($this->photo_in);
+        return $this->photoUrl($this->photo_in, 'in');
     }
 
     public function photoOutUrl(): ?string
     {
-        return $this->fileUrl($this->photo_out);
+        return $this->photoUrl($this->photo_out, 'out');
     }
 
     /**
@@ -168,12 +168,12 @@ class Attendance extends Model
         return (int) $in->diffInMinutes($out);
     }
 
-    private function fileUrl(?string $path): ?string
+    private function photoUrl(?string $path, string $slot): ?string
     {
         if (blank($path)) {
             return null;
         }
 
-        return Storage::disk('public')->url($path);
+        return PrivateMedia::url('media.attendance-photo', ['attendance' => $this->getKey(), 'slot' => $slot]);
     }
 }

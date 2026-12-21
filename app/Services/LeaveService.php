@@ -7,11 +7,13 @@ use App\Models\Leave;
 use App\Models\LeaveBalance;
 use App\Models\LeaveType;
 use App\Models\User;
+use App\Support\PrivateMedia;
 use App\Support\WorkdayCalculator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Owns every mutation of an izin / cuti request so the API and the admin panel
@@ -71,7 +73,7 @@ class LeaveService
             ]);
         } catch (\Throwable $exception) {
             if (isset($stored['path'])) {
-                Storage::disk('public')->delete($stored['path']);
+                Storage::disk(PrivateMedia::DISK)->delete($stored['path']);
             }
 
             throw $exception;
@@ -150,7 +152,7 @@ class LeaveService
         $leave->save();
 
         if ($previousAttachment && $previousAttachment !== $leave->attachment_url) {
-            Storage::disk('public')->delete($previousAttachment);
+            Storage::disk(PrivateMedia::DISK)->delete($previousAttachment);
         }
 
         return $leave;
@@ -346,12 +348,12 @@ class LeaveService
         $filename = sprintf(
             '%d-%s.%s',
             $employee->id,
-            now()->format('YmdHis'),
+            Str::random(40),
             $file->extension() ?: $file->getClientOriginalExtension() ?: 'bin'
         );
 
         return [
-            'path' => $file->storeAs(self::ATTACHMENT_DIRECTORY.'/'.now()->format('Y/m'), $filename, 'public'),
+            'path' => $file->storeAs(self::ATTACHMENT_DIRECTORY.'/'.now()->format('Y/m'), $filename, PrivateMedia::DISK),
             'name' => $file->getClientOriginalName(),
             'mime' => $file->getClientMimeType(),
             'size' => $file->getSize() ?: 0,

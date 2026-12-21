@@ -27,7 +27,6 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->registration()
             ->login(\App\Filament\Pages\Auth\Login::class)
             ->brandName(fn (): string => self::branding()?->app_name ?? config('app.name'))
             ->brandLogo(fn (): string => self::branding()?->logoUrl() ?? asset('img/logo.svg'))
@@ -66,41 +65,55 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->renderHook(
                 PanelsRenderHook::BODY_END,
-                fn (): string => app()->environment(['local', 'development']) ?
-                '<script>
-                        function fillLoginForm() {
-                            const emailInput = document.querySelector(\'input[type="email"]\');
-                            const passwordInput = document.querySelector(\'input[type="password"]\');
-
-                            if (emailInput && emailInput.value === \'\') {
-                                emailInput.value = \'admin@admin.com\';
-                                emailInput.dispatchEvent(new Event(\'input\', { bubbles: true }));
-                                emailInput.dispatchEvent(new Event(\'change\', { bubbles: true }));
-                            }
-
-                            if (passwordInput && passwordInput.value === \'\') {
-                                passwordInput.value = \'password\';
-                                passwordInput.dispatchEvent(new Event(\'input\', { bubbles: true }));
-                                passwordInput.dispatchEvent(new Event(\'change\', { bubbles: true }));
-                            }
-                        }
-
-                        document.addEventListener(\'DOMContentLoaded\', function() {
-                            setTimeout(fillLoginForm, 100);
-                            setTimeout(fillLoginForm, 500);
-                            setTimeout(fillLoginForm, 1000);
-                        });
-
-                        document.addEventListener(\'livewire:init\', function() {
-                            setTimeout(fillLoginForm, 100);
-                            setTimeout(fillLoginForm, 500);
-                        });
-
-                        window.addEventListener(\'load\', function() {
-                            setTimeout(fillLoginForm, 100);
-                        });
-                    </script>' : ''
+                fn (): string => app()->environment(['local', 'development']) ? self::devLoginAutofillScript() : ''
             );
+    }
+
+    /**
+     * Development-only helper that pre-fills the admin login form with the
+     * DEFAULT_LOGIN_* values from the environment. Nothing is pre-filled when
+     * those variables are unset.
+     */
+    protected static function devLoginAutofillScript(): string
+    {
+        $email = json_encode(config('app.default_login.email') ?? '', JSON_THROW_ON_ERROR | JSON_HEX_TAG);
+        $password = json_encode(config('app.default_login.password') ?? '', JSON_THROW_ON_ERROR | JSON_HEX_TAG);
+
+        return <<<HTML
+<script>
+    function fillLoginForm() {
+        const emailInput = document.querySelector('input[type="email"]');
+        const passwordInput = document.querySelector('input[type="password"]');
+
+        if (emailInput && emailInput.value === '' && {$email} !== '') {
+            emailInput.value = {$email};
+            emailInput.dispatchEvent(new Event('input', { bubbles: true }));
+            emailInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        if (passwordInput && passwordInput.value === '' && {$password} !== '') {
+            passwordInput.value = {$password};
+            passwordInput.dispatchEvent(new Event('input', { bubbles: true }));
+            passwordInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(fillLoginForm, 100);
+        setTimeout(fillLoginForm, 500);
+        setTimeout(fillLoginForm, 1000);
+    });
+
+    document.addEventListener('livewire:init', function() {
+        setTimeout(fillLoginForm, 100);
+        setTimeout(fillLoginForm, 500);
+    });
+
+    window.addEventListener('load', function() {
+        setTimeout(fillLoginForm, 100);
+    });
+</script>
+HTML;
     }
 
     /**
