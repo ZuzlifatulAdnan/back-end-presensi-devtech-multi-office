@@ -106,4 +106,42 @@ class LaporanAbsensiTest extends TestCase
             ->assertCanSeeTableRecords([$attendance1])
             ->assertCanNotSeeTableRecords([$attendance2]);
     }
+
+    public function test_status_column_shows_late_and_on_time_attendance(): void
+    {
+        $late = Attendance::factory()->create([
+            'status' => Attendance::STATUS_LATE,
+            'time_in' => '09:30:00',
+            'time_out' => '17:00:00',
+        ]);
+
+        $onTime = Attendance::factory()->create([
+            'status' => Attendance::STATUS_ON_TIME,
+            'time_in' => '08:00:00',
+            'time_out' => '17:00:00',
+        ]);
+
+        Livewire::test(LaporanAbsensi::class)
+            ->assertTableColumnStateSet('status', 'Terlambat', $late)
+            ->assertTableColumnStateSet('status', 'Hadir', $onTime);
+    }
+
+    public function test_status_column_shows_absent_and_not_yet_checked_out_states(): void
+    {
+        $absent = Attendance::factory()->create([
+            'status' => Attendance::STATUS_ABSENT,
+            'time_in' => '10:30:00',
+            'time_out' => null,
+        ]);
+
+        $stillIn = Attendance::factory()->create([
+            'status' => Attendance::STATUS_ON_TIME,
+            'time_in' => '08:00:00',
+            'time_out' => null,
+        ]);
+
+        Livewire::test(LaporanAbsensi::class)
+            ->assertTableColumnStateSet('status', 'Tidak Masuk', $absent)
+            ->assertTableColumnStateSet('status', 'Belum Pulang', $stillIn);
+    }
 }

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\OvertimeIndexRequest;
 use App\Models\Overtime;
+use App\Support\ApiResponse;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -68,11 +70,13 @@ class OvertimeController extends Controller
 
             return response()->json(['message' => 'Lembur berhasil dimulai'], 201);
         } catch (\Throwable $th) {
-            return response()->json(['message' => 'Gagal memulai lembur', 'error' => $th->getMessage()], 500);
+            Log::error('Gagal memulai lembur', ['exception' => $th]);
+
+            return response()->json(['message' => 'Gagal memulai lembur'], 500);
         }
     }
 
-    public function index(Request $request)
+    public function index(OvertimeIndexRequest $request)
     {
         try {
             $user = Auth::user();
@@ -81,24 +85,31 @@ class OvertimeController extends Controller
                 return response()->json(['message' => 'Pegawai tidak ditemukan.'], 401);
             }
 
-            $query = Overtime::where('user_id', $user->id);
+            $validated = $request->validated();
 
-            // Filter by month (format: YYYY-MM)
-            if ($request->has('month')) {
-                try {
-                    [$year, $month] = explode('-', $request->month);
-                    $query->whereYear('date', $year)
-                        ->whereMonth('date', $month);
-                } catch (\Exception $e) {
-                    return response()->json(['message' => 'Format bulan tidak valid. Gunakan YYYY-MM.'], 422);
-                }
+            $query = Overtime::where('user_id', $user->id)
+                ->orderBy('date', 'desc');
+
+            if (isset($validated['month'])) {
+                [$year, $month] = explode('-', $validated['month']);
+                $query->whereYear('date', $year)
+                    ->whereMonth('date', $month);
             }
 
-            $overtimes = $query->orderBy('date', 'desc')->get();
+            if ($request->hasAny(['page', 'per_page'])) {
+                return ApiResponse::success(
+                    $query->paginate((int) ($validated['per_page'] ?? 25)),
+                    'Daftar lembur'
+                );
+            }
+
+            $overtimes = $query->get();
 
             return response()->json(['data' => $overtimes, 'message' => 'Daftar lembur'], 200);
         } catch (\Throwable $th) {
-            return response()->json(['message' => 'Gagal Mendapatkan Data lembur', 'error' => $th->getMessage()], 500);
+            Log::error('Gagal mendapatkan data lembur', ['exception' => $th]);
+
+            return response()->json(['message' => 'Gagal Mendapatkan Data lembur'], 500);
         }
     }
 
@@ -143,7 +154,9 @@ class OvertimeController extends Controller
 
             return response()->json(['data' => $overtime, 'message' => 'Lembur berhasil diselesaikan dan menunggu persetujuan'], 200);
         } catch (\Throwable $th) {
-            return response()->json(['message' => 'Gagal Menyelesaikan lembur', 'error' => $th->getMessage()], 500);
+            Log::error('Gagal Menyelesaikan lembur', ['exception' => $th]);
+
+            return response()->json(['message' => 'Gagal Menyelesaikan lembur'], 500);
         }
     }
 
@@ -183,7 +196,7 @@ class OvertimeController extends Controller
             if ($overtime->start_time && $overtime->end_time) {
                 return response()->json([
                     'status' => 'completed',
-                    'message' => 'Lembur telah selesai, menunggu persetujuan',
+                    'message' => $this->completedOvertimeMessage($overtime),
                     'data' => $overtime,
                 ], 200);
             }
@@ -194,7 +207,18 @@ class OvertimeController extends Controller
                 'data' => $overtime,
             ], 200);
         } catch (\Throwable $th) {
-            return response()->json(['message' => 'Gagal memeriksa status lembur', 'error' => $th->getMessage()], 500);
+            Log::error('Gagal memeriksa status lembur', ['exception' => $th]);
+
+            return response()->json(['message' => 'Gagal memeriksa status lembur'], 500);
         }
+    }
+
+    private function completedOvertimeMessage(Overtime $overtime): string
+    {
+        return match ($overtime->status) {
+            'approved' => 'Lembur telah disetujui',
+            'rejected' => 'Lembur ditolak',
+            default => 'Lembur telah selesai, menunggu persetujuan',
+        };
     }
 }

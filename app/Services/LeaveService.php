@@ -181,6 +181,8 @@ class LeaveService
      */
     public function approve(Leave $leave, User $approver): Leave
     {
+        $this->assertNotOwnLeave($leave, $approver, 'menyetujui');
+
         return DB::transaction(function () use ($leave, $approver): Leave {
             $leave->refresh();
 
@@ -233,6 +235,8 @@ class LeaveService
      */
     public function reject(Leave $leave, User $approver, ?string $notes = null): Leave
     {
+        $this->assertNotOwnLeave($leave, $approver, 'menolak');
+
         if (! $leave->isPending()) {
             throw new LeaveException('Pengajuan sudah diproses sebelumnya.', 409);
         }
@@ -303,6 +307,18 @@ class LeaveService
                 'last_updated' => now(),
             ]
         );
+    }
+
+    /**
+     * An approver never decides on their own request, whichever path reaches the service.
+     *
+     * @throws LeaveException
+     */
+    private function assertNotOwnLeave(Leave $leave, User $approver, string $action): void
+    {
+        if ((int) $leave->employee_id === (int) $approver->id) {
+            throw new LeaveException('Anda tidak dapat '.$action.' pengajuan milik sendiri.', 403);
+        }
     }
 
     /**

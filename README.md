@@ -733,7 +733,6 @@ Semua endpoint memakai satu bentuk respons:
 | POST   | `/api/checkout`              | Alias lama `/api/attendance/check-out`           | ✅            |
 | GET    | `/api/is-checkin`            | Alias lama status hari ini                       | ✅            |
 | GET    | `/api/api-attendances`       | Alias lama `/api/attendance/history`             | ✅            |
-| POST   | `/api/check-qr`              | Attendance via QR code scanning                  | ✅            |
 
 ### 🗓️ Leave & Izin Endpoints
 
@@ -748,16 +747,6 @@ Semua endpoint memakai satu bentuk respons:
 | POST      | `/api/leaves/{id}/cancel`   | Batalkan pengajuan                       | ✅            |
 | POST      | `/api/leaves/{id}/approve`  | Setujui (admin/manager/hr)               | ✅            |
 | POST      | `/api/leaves/{id}/reject`   | Tolak dengan alasan (admin/manager/hr)   | ✅            |
-
-### 📝 Permission Endpoints
-
-| Method | Endpoint                    | Description                    | Auth Required |
-| ------ | --------------------------- | ------------------------------ | ------------- |
-| GET    | `/api/api-permissions`      | List permission requests       | ✅            |
-| POST   | `/api/api-permissions`      | Create new permission request  | ✅            |
-| GET    | `/api/api-permissions/{id}` | Get specific permission detail | ✅            |
-| PUT    | `/api/api-permissions/{id}` | Update permission request      | ✅            |
-| DELETE | `/api/api-permissions/{id}` | Delete permission request      | ✅            |
 
 ### ⏱️ Overtime Endpoints
 
@@ -774,9 +763,6 @@ Semua endpoint memakai satu bentuk respons:
 | ------ | --------------------- | ------------------------ | ------------- |
 | GET    | `/api/api-notes`      | List personal notes      | ✅            |
 | POST   | `/api/api-notes`      | Create new note          | ✅            |
-| GET    | `/api/api-notes/{id}` | Get specific note detail | ✅            |
-| PUT    | `/api/api-notes/{id}` | Update note              | ✅            |
-| DELETE | `/api/api-notes/{id}` | Delete note              | ✅            |
 
 ### 👤 User Management Endpoints
 

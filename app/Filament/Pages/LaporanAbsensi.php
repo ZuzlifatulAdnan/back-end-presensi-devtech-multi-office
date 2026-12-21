@@ -83,21 +83,12 @@ class LaporanAbsensi extends Page implements HasTable
 
                 TextColumn::make('status')
                     ->label('Status')
-                    ->state(function (Attendance $record): string {
-                        if (! $record->time_in) {
-                            return 'Tidak Masuk';
-                        }
-
-                        if (! $record->time_out) {
-                            return 'Belum Pulang';
-                        }
-
-                        return 'Hadir';
-                    })
+                    ->state(fn (Attendance $record): string => $record->presenceLabel())
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'Hadir' => 'success',
-                        'Belum Pulang' => 'warning',
+                        'Terlambat' => 'warning',
+                        'Belum Pulang' => 'info',
                         'Tidak Masuk' => 'danger',
                     }),
                 TextColumn::make('work_mode')
@@ -266,13 +257,6 @@ class LaporanAbsensi extends Page implements HasTable
                             $workingHours = sprintf('%d jam %d menit', $diff->h, $diff->i);
                         }
 
-                        $status = 'Hadir';
-                        if (! $attendance->time_in) {
-                            $status = 'Tidak Masuk';
-                        } elseif (! $attendance->time_out) {
-                            $status = 'Belum Pulang';
-                        }
-
                         // Properly escape CSV fields
                         $csvData .= sprintf(
                             "%d,\"%s\",\"%s\",\"%s\",%s,%s,%s,\"%s\",\"%s\",\"%s\",%s\n",
@@ -286,7 +270,7 @@ class LaporanAbsensi extends Page implements HasTable
                             str_replace('"', '""', $workingHours),
                             strtoupper($attendance->work_mode ?? 'WFO'),
                             str_replace('"', '""', $attendance->company->name ?? 'Pusat'),
-                            $status
+                            $attendance->presenceLabel()
                         );
                     }
 

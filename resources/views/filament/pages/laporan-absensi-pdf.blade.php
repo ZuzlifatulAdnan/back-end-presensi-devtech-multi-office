@@ -101,6 +101,12 @@
             border: 1px solid #c3e6cb;
         }
 
+        .status-terlambat {
+            background-color: #ffe5d0;
+            color: #8a4b08;
+            border: 1px solid #ffd0a8;
+        }
+
         .status-belum-pulang {
             background-color: #fff3cd;
             color: #856404;
@@ -196,15 +202,13 @@
                                 $workingHours = sprintf('%d jam %d menit', $diff->h, $diff->i);
                             }
 
-                            $status = 'Hadir';
-                            $statusClass = 'status-hadir';
-                            if (!$attendance->time_in) {
-                                $status = 'Tidak Masuk';
-                                $statusClass = 'status-tidak-masuk';
-                            } elseif (!$attendance->time_out) {
-                                $status = 'Belum Pulang';
-                                $statusClass = 'status-belum-pulang';
-                            }
+                            $status = $attendance->presenceLabel();
+                            $statusClass = match ($status) {
+                                'Hadir' => 'status-hadir',
+                                'Terlambat' => 'status-terlambat',
+                                'Belum Pulang' => 'status-belum-pulang',
+                                default => 'status-tidak-masuk',
+                            };
                         @endphp
                         <tr>
                             <td class="text-center">{{ $index + 1 }}</td>

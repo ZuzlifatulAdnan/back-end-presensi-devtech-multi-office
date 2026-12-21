@@ -98,5 +98,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/leaves/{id}/reject', [LeaveController::class, 'reject'])->whereNumber('id')->name('api.leave.reject');
 
     // Notes
-    Route::apiResource('/api-notes', NoteController::class);
+    Route::apiResource('/api-notes', NoteController::class)->only(['index', 'store']);
 });

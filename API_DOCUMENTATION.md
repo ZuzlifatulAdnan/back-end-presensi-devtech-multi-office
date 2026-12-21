@@ -347,46 +347,6 @@ Future<Map<String, dynamic>> login(String email, String password) async {
 }
 ```
 
-### 5. QR Code Check-in
-
-**Endpoint:** `POST /check-qr`  
-**Auth Required:** ✅
-
-**Request:**
-
-```json
-{
-    "qr_code": "QR_20241002_ABCD1234"
-}
-```
-
-**Response Success (200):**
-
-```json
-{
-    "message": "Attendance recorded via QR code",
-    "attendance": {
-        "id": 124,
-        "user_id": 1,
-        "date": "2024-10-02",
-        "time_in": "08:30:15",
-        "time_out": null,
-        "latlon_in": null,
-        "latlon_out": null,
-        "created_at": "2024-10-02T08:30:15.000000Z",
-        "updated_at": "2024-10-02T08:30:15.000000Z"
-    }
-}
-```
-
-**Response Error (404):**
-
-```json
-{
-    "message": "QR code not found or expired"
-}
-```
-
 ---
 
 ## Leave Management
@@ -945,33 +905,6 @@ start_document_path: <file> (optional - pdf, jpg, png, max 2MB)
 ```json
 {
     "message": "Note created successfully"
-}
-```
-
-### 3. Update Note
-
-**Endpoint:** `PUT /api-notes/{id}`  
-**Auth Required:** ✅
-
-**Request:**
-
-```json
-{
-    "title": "Updated Meeting Notes",
-    "note": "Updated content"
-}
-```
-
-### 4. Delete Note
-
-**Endpoint:** `DELETE /api-notes/{id}`  
-**Auth Required:** ✅
-
-**Response (200):**
-
-```json
-{
-    "message": "Note deleted successfully"
 }
 ```
 

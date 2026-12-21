@@ -117,6 +117,23 @@ class Attendance extends Model
         return filled($this->time_out);
     }
 
+    /**
+     * Presence label for reports. Reads the stored status first, then whether
+     * the employee has checked out, so late arrivals are not hidden.
+     */
+    public function presenceLabel(): string
+    {
+        if ($this->status === self::STATUS_ABSENT || blank($this->time_in)) {
+            return 'Tidak Masuk';
+        }
+
+        if ($this->status === self::STATUS_LATE) {
+            return 'Terlambat';
+        }
+
+        return $this->isCheckedOut() ? 'Hadir' : 'Belum Pulang';
+    }
+
     public function photoInUrl(): ?string
     {
         return $this->fileUrl($this->photo_in);

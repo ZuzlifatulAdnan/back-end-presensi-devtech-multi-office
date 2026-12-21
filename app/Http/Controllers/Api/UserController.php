@@ -18,13 +18,13 @@ class UserController extends Controller
     private const PROFILE_RELATIONS = ['company', 'shiftKerja', 'departemen', 'jabatan'];
 
     /**
-     * A user may only read their own profile; managers and admins may read any.
+     * A user may only read their own profile; admins may read any.
      */
     public function getUserId(Request $request, int $id): JsonResponse
     {
         $currentUser = $request->user();
 
-        if ($currentUser->id !== $id && ! in_array($currentUser->role, ['admin', 'manager', 'hr'], true)) {
+        if ($currentUser->id !== $id && $currentUser->role !== 'admin') {
             return ApiResponse::error('Anda tidak berhak mengakses data pengguna ini.', 403);
         }
 
